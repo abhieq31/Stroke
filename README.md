@@ -39,10 +39,11 @@ Two facts decide the design:
 
 Everything below follows from those two facts.
 
-## The engineering algorithm (applied, in order)
+## The work, in order
 
-> Question requirements → delete → simplify → accelerate → automate.
-> The most common mistake is optimizing something that should not exist.
+> There is no reason to be the best in the world at something that does not
+> matter. So the first job wasn't modeling — it was deciding, with
+> measurements, what actually matters.
 
 ### 1 · Question every requirement
 We asked: does each of the 10 inputs actually earn its place? Measured, not
@@ -62,16 +63,18 @@ work type are just age in a trench coat.
 - Cut those **4 inputs**. The model got *more* accurate and you answer **40%
   fewer questions**.
 - Cut the **entire Flask server**. The model runs in the browser now, so a
-  Python service was a part that didn't need to exist. The best part is no part.
+  Python service was a part that didn't need to exist — a layer between the
+  person and the answer, deleted.
 
 ### 3 · Simplify
 Six inputs, one screen, no scroll. Sliders that show the normal range and label
 your value live. A built-in BMI calculator so nobody has to do arithmetic.
 
-### 4 · Accelerate
-The model is exported to JSON and runs natively in TypeScript — **zero Python at
-runtime, nothing leaves the page.** Verified identical to scikit-learn to
-**`< 1e-6`**.
+### 4 · Accelerate — to the speed of light
+The theoretical fastest a risk screen can run is: no server round-trip at all.
+So that's how it runs — the model is exported to JSON and executes natively in
+TypeScript, **zero Python at runtime, nothing leaves the page.** Verified
+identical to scikit-learn to **`< 1e-6`**.
 
 ### 5 · Automate
 One command — `./stroke-risk-app/build_model.sh` — trains, calibrates, exports,
