@@ -1,110 +1,66 @@
 <div align="center">
 
-# StrokeGuard&nbsp;AI
+# StrokeGuard
 
-**An explainable risk engine that tells you the number — and shows its work.**
-Pick a disease. Answer a few everyday health numbers. Get a calibrated risk and
-the exact reasons behind it. No black box. No server. No nonsense.
+**Answer six health questions. See your stroke risk — and the exact reasons
+behind it.**
 
-<img src="docs/hero.png" alt="StrokeGuard AI" width="820"/>
-
-<img alt="conditions" src="https://img.shields.io/badge/conditions-2%20(stroke%20%2B%20diabetes)-0d9488"/>
-<img alt="add a disease" src="https://img.shields.io/badge/new%20disease-1%20config%2C%201%20command-0d9488"/>
-<img alt="runtime" src="https://img.shields.io/badge/python%20at%20runtime-0-0d9488"/>
-<img alt="parity" src="https://img.shields.io/badge/vs%20scikit--learn-%3C1e--6-0d9488"/>
-<img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs"/>
-<img alt="Supabase" src="https://img.shields.io/badge/Supabase-Auth%20%2B%20DB-3FCF8E?logo=supabase"/>
-
-**The model isn't the product — the factory is.**
-[Read the pitch →](docs/PITCH.md)
+<img src="docs/hero.png" alt="StrokeGuard" width="820"/>
 
 </div>
 
----
+## Two facts shaped everything
 
-## First principles
+**1. This data has a ceiling.** On the public dataset (5,110 people), every
+serious method lands near the same score: shown one person who had a stroke
+and one who didn't, the model picks correctly about **84 times out of 100**
+(the measure is called ROC-AUC; ours is **0.842**). No amount of tuning pushes
+that much higher. Anyone advertising "99% accurate" on this data is fooling
+themselves or fooling you.
 
-A stroke screen has exactly one job: separate higher-risk people from lower-risk
-people, and be honest about how sure it is. Everything else is decoration.
+**2. Strokes are rare** — about 5 in every 100 rows. That makes "accuracy" a
+trick: a model that says "no stroke" every single time is 95% accurate and
+100% useless. So we measure the things that matter instead, and we make sure
+a "10% risk" really means about 1 in 10.
 
-Two facts decide the design:
+## What got removed
 
-1. **This dataset caps out around 0.84 ROC-AUC.** Tuned logistic regression,
-   random forest, gradient boosting — all land within 0.01 of each other. Anyone
-   advertising "99% accurate stroke AI" on these 5,110 rows is overfitting or
-   lying. We didn't chase the number. We made the number *honest*.
-2. **Stroke is rare (~5% of rows).** So "accuracy" is a trap — predict "no
-   stroke" every time and you're 95% accurate and 100% useless. We optimize for
-   ROC-AUC and recall, and we *calibrate* the probabilities.
+The original design asked 10 questions and ran on a server. We tested each
+question: does it actually help? Four didn't — gender alone predicted *worse
+than a coin flip*, and marital status was just age wearing a disguise. Cutting
+them made the model slightly **better** and 40% faster to answer.
 
-Everything below follows from those two facts.
+Then we removed the server. The math runs on your device — nothing you type
+leaves the page, there is nothing to leak, and the answer arrives as fast as
+physics allows. It is checked against the standard Python tools and agrees to
+within 0.000001. One command retrains and re-checks everything:
 
-## The work, in order
-
-> There is no reason to be the best in the world at something that does not
-> matter. So the first job wasn't modeling — it was deciding, with
-> measurements, what actually matters.
-
-### 1 · Question every requirement
-We asked: does each of the 10 inputs actually earn its place? Measured, not
-guessed — CV ROC-AUC as we strip inputs away:
-
-| Inputs | ROC-AUC |
-| --- | --- |
-| All 10 | 0.8375 |
-| − gender, married, work, residence | 0.8407 |
-| **Final 6** | **0.842** |
-| Age *alone* | 0.834 |
-
-Standalone, **`gender` scored 0.46 — worse than a coin flip.** Marital status and
-work type are just age in a trench coat.
-
-### 2 · Delete
-- Cut those **4 inputs**. The model got *more* accurate and you answer **40%
-  fewer questions**.
-- Cut the **entire Flask server**. The model runs in the browser now, so a
-  Python service was a part that didn't need to exist — a layer between the
-  person and the answer, deleted.
-
-### 3 · Simplify
-Six inputs, one screen, no scroll. Sliders that show the normal range and label
-your value live. A built-in BMI calculator so nobody has to do arithmetic.
-
-### 4 · Accelerate — to the speed of light
-The theoretical fastest a risk screen can run is: no server round-trip at all.
-So that's how it runs — the model is exported to JSON and executes natively in
-TypeScript, **zero Python at runtime, nothing leaves the page.** Verified
-identical to scikit-learn to **`< 1e-6`**.
-
-### 5 · Automate
-One command — `./stroke-risk-app/build_model.sh` — trains, calibrates, exports,
-self-checks against scikit-learn, and syncs into the app. No manual copying.
+```bash
+./stroke-risk-app/build_model.sh
+```
 
 ## No black box
 
-The model is linear, so each factor's contribution to your risk is *exactly*
-`coef × (your value − average)` — the closed-form Shapley value, not a bolted-on
-guess. Green lowered your risk, red raised it. That's the actual math, on screen.
+The model is simple enough to show its work exactly. Each answer moves your
+risk up or down by a knowable amount, and the screen shows each one. Your
+result reads like a sentence — **"3.8× the average person"** — not a naked
+percentage with no context.
 
 <div align="center">
-<img src="docs/form.png" alt="Six inputs, sliders, live ranges, BMI calculator" width="49%"/>
+<img src="docs/form.png" alt="Six inputs with live ranges" width="49%"/>
 &nbsp;
-<img src="docs/result.png" alt="Calibrated risk, N-times-average, exact factor breakdown" width="42%"/>
+<img src="docs/result.png" alt="Calibrated risk with exact factor breakdown" width="42%"/>
 </div>
 
-## The numbers (held-out test set)
+## The numbers
 
-| Metric | Value |
+| What | Value |
 | --- | --- |
-| ROC-AUC | **0.842** |
-| Recall on stroke cases (screening point) | ~84% |
-| Inputs | 6 |
-| Probabilities | Platt-calibrated to true prevalence (~5%) |
-| Native-inference parity vs scikit-learn | < 1e-6 |
-| Python processes at runtime | 0 |
-
-Risk is shown the way a human reads it: **"3.8× the average person,"** not a
-decontextualized percentage.
+| Score on unseen data (ROC-AUC) | **0.842** |
+| Stroke cases correctly flagged | ~84% |
+| Questions asked | 6 |
+| Python running when you use it | none |
+| Agreement with the standard tools | within 0.000001 |
 
 ## Run it
 
@@ -112,30 +68,17 @@ decontextualized percentage.
 cd strokeguard && npm install && npm run dev
 ```
 
-Works immediately. Accounts + saved history are optional (drop in Supabase keys).
-Retrain the model end-to-end with one command:
-
-```bash
-./stroke-risk-app/build_model.sh
-```
-
-## Repo
-
-| Folder | What |
-| --- | --- |
-| **[`strokeguard/`](./strokeguard)** | The app — Next.js 16 + React 19 + Supabase |
-| **[`stroke-risk-app/`](./stroke-risk-app)** | The model factory — train, calibrate, export (Python) |
-| `BRAIN STROKE MODEL/`, `index.html` | Original prototype, kept for history |
-
-**Deploy:** the app is in `strokeguard/`, so set Vercel **Root Directory →
-`strokeguard`**. Nothing else to host — the model ships inside the app.
+Works immediately. Accounts and saved history are optional. The app lives in
+[`strokeguard/`](./strokeguard); the model factory (Python, offline only) in
+[`stroke-risk-app/`](./stroke-risk-app); the original prototype is kept for
+history. Deploying? Point Vercel's Root Directory at `strokeguard`.
 
 ## Built on published research
 
 > S. K. Satapathy, **A. Patel**, P. Yadav, Y. Thacker, D. Vaniya, D. Parmar,
-> *"Machine Learning Approach for Estimation and Novel Design of Stroke Disease
-> Predictions using Numerical and Categorical Features,"* ICONAT 2023, IEEE.
-> DOI: [10.1109/ICONAT57137.2023.10080722](https://doi.org/10.1109/ICONAT57137.2023.10080722)
+> *"Machine Learning Approach for Estimation and Novel Design of Stroke
+> Disease Predictions using Numerical and Categorical Features,"* ICONAT 2023,
+> IEEE. DOI: [10.1109/ICONAT57137.2023.10080722](https://doi.org/10.1109/ICONAT57137.2023.10080722)
 
 ---
 
