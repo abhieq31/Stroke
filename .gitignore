@@ -1,0 +1,21 @@
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+
+# Notebooks & Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+
+# Node / Next.js
+node_modules/
+strokeguard/node_modules/
+strokeguard/.next/
+strokeguard/out/
+
+# Env
+.env
+.env.*
+!.env.example
