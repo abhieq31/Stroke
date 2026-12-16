@@ -2,10 +2,10 @@
   "model_type": "logistic_regression",
   "intercept": -0.9157640072030484,
   "calibration": {
-    "A": 1.1431873249480693,
+    "A": 1.14318732494807,
     "B": -2.963735239386492
   },
-  "population_risk": 0.04978858437997496,
+  "population_risk": 0.04978858437997494,
   "risk_bands": {
     "moderate": 0.05,
     "higher": 0.15
@@ -55,47 +55,47 @@
   "features": [
     {
       "name": "numeric__age",
-      "coef": 1.3500042817054574,
+      "coef": 1.3500042817054572,
       "mean": -6.813233386907703e-16
     },
     {
       "name": "numeric__avg_glucose_level",
-      "coef": 0.20269553655078867,
+      "coef": 0.20269553655078848,
       "mean": 1.0123452413387313e-16
     },
     {
       "name": "numeric__bmi",
-      "coef": 0.015554610203343935,
+      "coef": 0.015554610203344844,
       "mean": 1.0215789944789601e-16
     },
     {
       "name": "binary__hypertension",
-      "coef": 0.31997060439800784,
+      "coef": 0.31997060439800745,
       "mean": 0.0974559686888454
     },
     {
       "name": "binary__heart_disease",
-      "coef": 0.2167210282820649,
+      "coef": 0.2167210282820644,
       "mean": 0.05401174168297456
     },
     {
       "name": "categorical__smoking_status_Unknown",
-      "coef": -0.0060299147643565355,
+      "coef": -0.006029914764357175,
       "mean": 0.3021526418786693
     },
     {
       "name": "categorical__smoking_status_formerly smoked",
-      "coef": 0.09255920081435552,
+      "coef": 0.0925592008143547,
       "mean": 0.17318982387475537
     },
     {
       "name": "categorical__smoking_status_never smoked",
-      "coef": -0.16832518526469306,
+      "coef": -0.16832518526469273,
       "mean": 0.37025440313111546
     },
     {
       "name": "categorical__smoking_status_smokes",
-      "coef": 0.08174304600654164,
+      "coef": 0.08174304600654096,
       "mean": 0.1544031311154599
     }
   ]

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp } from "lucide-react";
-import type { FactorContribution } from "@/lib/ml/engine";
+import { formatPercent, type FactorContribution } from "@/lib/ml/engine";
 
 // Visualizes each feature's exact contribution to the log-odds as a diverging
 // bar chart: green bars (left) lower risk, red bars (right) raise it. This is
@@ -19,11 +19,11 @@ export function Explanation({
   return (
     <div>
       <div className="mb-4 flex items-baseline justify-between">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
           Why this score
         </h3>
-        <span className="text-xs text-slate-400">
-          avg. person ≈ {Math.round(baseProbability * 100)}%
+        <span className="text-xs text-slate-600">
+          avg. person {formatPercent(baseProbability)}%
         </span>
       </div>
 
@@ -32,10 +32,13 @@ export function Explanation({
           const widthPct = (Math.abs(f.contribution) / maxAbs) * 100;
           const raises = f.direction === "increases";
           return (
-            <div key={f.key} className="flex items-center gap-3 text-sm">
-              <div className="w-36 shrink-0 text-right">
-                <span className="font-medium text-slate-700">{f.label}</span>
-                <span className="ml-1 text-slate-400">{f.valueLabel}</span>
+            <div
+              key={f.key}
+              className="grid grid-cols-1 items-center gap-1 text-sm sm:grid-cols-[minmax(0,10rem)_1fr_4.5rem] sm:gap-3"
+            >
+              <div className="min-w-0 sm:text-right">
+                <span className="font-medium text-slate-800">{f.label}</span>
+                <span className="ml-1 text-slate-600">{f.valueLabel}</span>
               </div>
 
               {/* diverging bar track with a center axis */}
@@ -76,7 +79,7 @@ export function Explanation({
         })}
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-6 text-xs text-slate-500">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-600">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400/80" /> Lowers your risk
         </span>

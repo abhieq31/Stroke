@@ -1,80 +1,38 @@
-<div align="center">
-
 # StrokeGuard
 
-**Answer six health questions. See your stroke risk — and the exact reasons behind it.**
+Six health questions, answered in the browser, turned into a calibrated stroke risk and the reason each answer moved it.
 
-<img src="docs/hero.png" alt="StrokeGuard" width="820"/>
+**Live:** [stroke-nine.vercel.app](https://stroke-nine.vercel.app)
 
-[![ROC-AUC](https://img.shields.io/badge/ROC--AUC-0.842-22c55e.svg)](#the-numbers)
-[![IEEE](https://img.shields.io/badge/IEEE-ICONAT%202023-00629B.svg)](https://doi.org/10.1109/ICONAT57137.2023.10080722)
-[![Client-side](https://img.shields.io/badge/inference-client--side-6366f1.svg)](#what-got-removed)
+![A profile at about 17% absolute risk, 3.4× the average person in the file, with each factor marked up or down](docs/result.png)
 
-</div>
-
-## For reviewers
-
-| | |
-| --- | --- |
-| **Problem** | Stroke risk estimation from health questionnaire data |
-| **Approach** | Feature selection (10 → 6 inputs), calibrated logistic model, explainable factor breakdown |
-| **Differentiator** | Honest about dataset ceiling (0.842 AUC); no inflated accuracy claims |
-| **Architecture** | Model trained offline in Python, exported to TypeScript, runs entirely in-browser |
-
-## Two facts shaped everything
-
-**1. This data has a ceiling.** On the public dataset (5,110 people), every serious method lands near the same score: shown one person who had a stroke and one who didn't, the model picks correctly about **84 times out of 100** (the measure is called ROC-AUC; ours is **0.842**). No amount of tuning pushes that much higher. Anyone advertising "99% accurate" on this data is fooling themselves or fooling you.
-
-**2. Strokes are rare** — about 5 in every 100 rows. That makes "accuracy" a trick: a model that says "no stroke" every single time is 95% accurate and 100% useless. So we measure the things that matter instead, and we make sure a "10% risk" really means about 1 in 10.
-
-## What got removed
-
-The original design asked 10 questions and ran on a server. We tested each question: does it actually help? Four didn't — gender alone predicted *worse than a coin flip*, and marital status was just age wearing a disguise. Cutting them made the model slightly **better** and 40% faster to answer.
-
-Then we removed the server. The math runs on your device — nothing you type leaves the page, there is nothing to leak, and the answer arrives as fast as physics allows. It is checked against the standard Python tools and agrees to within 0.000001. One command retrains and re-checks everything:
+## Quickstart
 
 ```bash
-./stroke-risk-app/build_model.sh
+cd strokeguard
+npm install
+npm run dev
 ```
 
-## No black box
+Open the printed localhost URL. No account and no API key. `npm test` checks the browser math against the Python export.
 
-The model is simple enough to show its work exactly. Each answer moves your risk up or down by a knowable amount, and the screen shows each one. Your result reads like a sentence — **"3.8× the average person"** — not a naked percentage with no context.
+## How it works
 
-<div align="center">
-<img src="docs/form.png" alt="Six inputs with live ranges" width="49%"/>
-&nbsp;
-<img src="docs/result.png" alt="Calibrated risk with exact factor breakdown" width="42%"/>
-</div>
+The public stroke file (5,110 rows) is trained offline in [`stroke-risk-app`](stroke-risk-app): logistic regression, Platt calibration, then a JSON export. The page runs that JSON in TypeScript. Held-out ROC-AUC is **0.842** (`strokeguard/src/lib/ml/models/stroke.metrics.json`).
 
-## The numbers
+The six inputs are age, hypertension, heart disease, average glucose, BMI, and smoking status. On the training split, age alone scores 0.834 ROC-AUC; the six-input model scores 0.841 and all ten original columns score 0.839. Gender alone scores 0.487. Those audits are in the same metrics file, produced by `model/build.py`.
 
-| What | Value |
-| --- | --- |
-| Score on unseen data (ROC-AUC) | **0.842** |
-| Stroke cases correctly flagged | ~84% |
-| Questions asked | 6 (down from 10) |
-| Python running when you use it | none |
-| Agreement with the standard tools | within 0.000001 |
+Retrain with `./stroke-risk-app/build_model.sh`. Reported test scores impute BMI with the training-split median. The shipped model is then refit on every row. One reference row is checked against scikit-learn to within 0.000001, and the Vitest suite checks the TypeScript port against that row.
 
-## Run it
+The dataset and the question come from Satapathy, Patel, Yadav, Thacker, Vaniya, and Parmar, ICONAT 2023 ([10.1109/ICONAT57137.2023.10080722](https://doi.org/10.1109/ICONAT57137.2023.10080722)). That paper, and the notebook kept in `BRAIN STROKE MODEL/`, report about 94.5% accuracy. On this repo’s test split, always answering “no stroke” scores 95.1% accuracy, so the page leads with ROC-AUC.
 
-```bash
-cd strokeguard && npm install && npm run dev
-```
+## Limitations
 
-Works immediately. Accounts and saved history are optional. The app lives in [`strokeguard/`](./strokeguard); the model factory (Python, offline only) in [`stroke-risk-app/`](./stroke-risk-app); the original prototype is kept for history. Deploying? Point Vercel's Root Directory at `strokeguard`.
+- Not a medical device and not a diagnosis. Stroke symptoms are an emergency, not a form.
+- The probabilities are calibrated to this file’s prevalence (about 4.9%), not to a person in a clinic.
+- At the high-recall cut, precision is about 11%: most people flagged did not have a recorded stroke. That cut is chosen on training scores, so it is a little optimistic. ROC-AUC does not use it. PR-AUC is 0.254.
+- Age does most of the work. Several other answers barely move the number.
+- A diabetes tab runs the same code on the Pima Indians Diabetes dataset (768 women, an old cohort; glucose is a two-hour tolerance test). It is not a general diabetes screen. Held-out ROC-AUC there is 0.786.
+- Sign-in and saved history need Supabase (`strokeguard/.env.example`). The estimate itself is computed in the browser and is not sent anywhere unless you save it.
 
-## Built on published research
-
-> S. K. Satapathy, **A. Patel**, P. Yadav, Y. Thacker, D. Vaniya, D. Parmar, *"Machine Learning Approach for Estimation and Novel Design of Stroke Disease Predictions using Numerical and Categorical Features,"* ICONAT 2023, IEEE. DOI: [10.1109/ICONAT57137.2023.10080722](https://doi.org/10.1109/ICONAT57137.2023.10080722)
-
----
-
-<div align="center">
-
-**This is not a medical device.** It's a research demo. If you think you're having a stroke, call emergency services — not a website.
-
-Built by **Abhi Patel**
-
-</div>
+`BRAIN STROKE MODEL/` is the original prototype. The app to run is `strokeguard/`.

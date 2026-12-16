@@ -46,10 +46,14 @@ export default function AboutPage() {
             </em>
             , IEEE, 2023.
           </p>
-          <p className="mt-2 text-sm text-slate-600">
-            The peer-reviewed study this product is based on. It analyzes ~5,000 patient
-            records and shows that elevated glucose and advancing age are among the
-            strongest predictors of stroke — findings the live model reproduces.
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            The dataset and the question come from this paper. The authors report accuracy
+            (about 94.5% for random forest, logistic regression, and SVM). The notebook in{" "}
+            <code className="rounded bg-white/80 px-1">BRAIN STROKE MODEL/</code> prints that
+            same figure. The model on this site is a later six-input logistic regression. It
+            reports ROC-AUC, because on this file a constant “no stroke” answer is already
+            about {metrics.majority_class_test_accuracy ? pct(metrics.majority_class_test_accuracy) : "95%"}{" "}
+            accurate.
           </p>
           <a
             href="https://doi.org/10.1109/ICONAT57137.2023.10080722"
@@ -80,16 +84,13 @@ export default function AboutPage() {
             >
               Stroke Prediction Dataset
             </a>
-            . Missing BMI values are imputed with the median, and the &ldquo;unknown&rdquo;
-            smoking category is kept as a real signal rather than discarded.
+            . Missing BMI values are filled with the median. The reported test scores use
+            the median from the training split only; the shipped model is then refit on
+            every row. The &ldquo;Unknown&rdquo; smoking category is kept as its own answer.
           </p>
           <p>
-            <strong className="text-slate-800">Only inputs that earn their place.</strong>{" "}
-            We audited every field by how much it actually moves cross-validated ROC-AUC.
-            Four — gender, marital status, work type and residence type — added friction
-            while <em>lowering</em> accuracy (gender alone scored 0.46, worse than a coin
-            flip), so we deleted them. The leaner six-input model is{" "}
-            <em>more</em> accurate, and you answer 40% fewer questions.
+            <strong className="text-slate-800">Which inputs are in the form.</strong>{" "}
+            <FeatureAudit />
           </p>
           <p>
             <strong className="text-slate-800">Encoding &amp; pipeline.</strong> Numeric
@@ -129,10 +130,9 @@ export default function AboutPage() {
         <SectionHeading icon={<FlaskConical className="h-5 w-5" />}>
           One engine, every condition
         </SectionHeading>
-        <p className="mt-4 text-sm leading-relaxed text-slate-600">
-          The model isn&apos;t the product — the <em>factory</em> is. Adding a disease is
-          a config entry, not a rewrite: same training, calibration, exact-explanation
-          and native-inference code for every condition. Live today:
+        <p className="mt-4 text-sm leading-relaxed text-slate-700">
+          Stroke is the model this repo is for. Diabetes is a second file run through the
+          same training code, with the limitation printed on that tab. Held-out ROC-AUC:
         </p>
         <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
           <table className="w-full text-sm">
@@ -149,7 +149,7 @@ export default function AboutPage() {
                   <td className="px-5 py-3 font-medium text-slate-800">{c.name}</td>
                   <td className="px-5 py-3 text-slate-600">{c.metrics.n_inputs}</td>
                   <td className="px-5 py-3 text-right font-semibold text-slate-900">
-                    {pct(c.metrics.test_roc_auc)}
+                    {c.metrics.test_roc_auc.toFixed(3)}
                   </td>
                 </tr>
               ))}
@@ -169,8 +169,13 @@ export default function AboutPage() {
               <Row label="Best model">
                 <span className="capitalize">{metrics.best_model.replace("_", " ")}</span>
               </Row>
-              <Row label="ROC-AUC (held-out test)">{pct(metrics.test_roc_auc)}</Row>
-              <Row label="PR-AUC (held-out test)">{pct(metrics.test_pr_auc)}</Row>
+              <Row label="ROC-AUC (held-out test)">{metrics.test_roc_auc.toFixed(3)}</Row>
+              <Row label="PR-AUC (held-out test)">{metrics.test_pr_auc.toFixed(3)}</Row>
+              {metrics.majority_class_test_accuracy !== undefined && (
+                <Row label="Accuracy of always saying “no stroke”">
+                  {pct(metrics.majority_class_test_accuracy)}
+                </Row>
+              )}
               <Row label="Sensitivity / recall (screening point)">
                 {pct(strokeClass.recall)}
               </Row>
@@ -180,10 +185,11 @@ export default function AboutPage() {
           </table>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-slate-400">
-          ROC-AUC and PR-AUC are threshold-free. Recall/precision are reported at a
-          screening operating point (chosen by Youden&apos;s J) that deliberately favors
-          catching at-risk cases — so recall is high and precision is low, which is the
-          right trade-off for a first-line screen.
+          ROC-AUC and PR-AUC do not use a threshold. Recall and precision are at a Youden
+          cut chosen on the training cross-validation scores, then applied to the held-out
+          test set, so that operating point is a little optimistic. At this cut the model
+          flags many people who did not have a stroke in the file: precision is about{" "}
+          {pct(strokeClass.precision)} while recall is about {pct(strokeClass.recall)}.
         </p>
 
         <div className="mt-5 rounded-2xl bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">
@@ -229,6 +235,33 @@ export default function AboutPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+function FeatureAudit() {
+  const uni = metrics.univariate_cv_roc_auc;
+  const sets = metrics.feature_set_cv_roc_auc;
+  if (!uni || !sets?.with_audited_columns) {
+    return (
+      <>
+        The form keeps age, hypertension, heart disease, average glucose, BMI, and
+        smoking status. Gender, marital status, work type, and residence type stay in
+        the training file and out of the questions.
+      </>
+    );
+  }
+  const six = sets.used;
+  const ten = sets.with_audited_columns;
+  return (
+    <>
+      On the training split, logistic regression scores {six.toFixed(3)} cross-validated
+      ROC-AUC with the six questions and {ten.toFixed(3)} when gender, marital status,
+      work type, and residence type are added back. The shorter form is not a downgrade.
+      Age alone scores {uni.age.toFixed(3)}. Gender alone scores {uni.gender.toFixed(3)}
+      {uni.gender < 0.5 ? ", below chance" : ""}. Those figures are in{" "}
+      <code className="rounded bg-slate-100 px-1">stroke.metrics.json</code>, written by{" "}
+      <code className="rounded bg-slate-100 px-1">stroke-risk-app/model/build.py</code>.
+    </>
   );
 }
 

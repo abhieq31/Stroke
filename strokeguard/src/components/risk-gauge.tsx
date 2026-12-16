@@ -9,15 +9,17 @@ const BAND_COLOR: Record<string, string> = {
 };
 
 export function RiskGauge({
-  percent,
+  probability,
   band,
 }: {
-  percent: number;
+  probability: number;
   band: string;
 }) {
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
   const [offset, setOffset] = useState(circumference);
+  const percent = Math.min(100, Math.max(0, probability * 100));
+  const label = percent.toFixed(1);
 
   useEffect(() => {
     const id = requestAnimationFrame(() =>
@@ -29,8 +31,12 @@ export function RiskGauge({
   const color = BAND_COLOR[band] ?? BAND_COLOR.Lower;
 
   return (
-    <div className="relative h-40 w-40 shrink-0">
-      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+    <div
+      className="relative h-36 w-36 shrink-0 sm:h-40 sm:w-40"
+      role="img"
+      aria-label={`Estimated absolute risk ${label} percent, ${band} band`}
+    >
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden>
         <circle
           cx="60"
           cy="60"
@@ -53,10 +59,10 @@ export function RiskGauge({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-extrabold tabular-nums text-slate-900">
-          {percent}%
+        <span className="text-3xl font-extrabold tabular-nums text-slate-900">
+          {label}%
         </span>
-        <span className="text-xs font-medium text-slate-500">est. risk</span>
+        <span className="text-xs font-medium text-slate-600">est. risk</span>
       </div>
     </div>
   );

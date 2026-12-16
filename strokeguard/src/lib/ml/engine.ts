@@ -50,6 +50,11 @@ export interface PredictionResult {
 
 const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 
+/** One decimal. Stroke risks sit near 5%, so rounding to a whole number hides the result. */
+export function formatPercent(probability: number): string {
+  return (probability * 100).toFixed(1);
+}
+
 function riskBand(model: Model, p: number): RiskBand {
   if (p < model.risk_bands.moderate) return "Lower";
   if (p < model.risk_bands.higher) return "Moderate";

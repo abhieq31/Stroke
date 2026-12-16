@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Info, Calculator, X } from "lucide-react";
 import { classify, type FieldSpec, type Tone } from "@/lib/ml/schema";
 
@@ -26,18 +26,28 @@ function useOutsideClose(open: boolean, onClose: () => void) {
 export function InfoTip({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const ref = useOutsideClose(open, () => setOpen(false));
+  const tipId = useId();
   return (
     <span className="relative inline-flex" ref={ref}>
       <button
         type="button"
+        aria-expanded={open}
+        aria-controls={tipId}
         aria-label="More information"
         onClick={() => setOpen((o) => !o)}
-        className="text-slate-400 transition hover:text-brand-600"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+        className="text-slate-500 transition hover:text-brand-700"
       >
         <Info className="h-4 w-4" />
       </button>
       {open && (
-        <span className="absolute left-1/2 top-6 z-30 w-60 -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed font-normal text-slate-600 shadow-xl">
+        <span
+          id={tipId}
+          role="tooltip"
+          className="absolute left-0 top-6 z-30 w-64 max-w-[70vw] rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed font-normal text-slate-700 shadow-xl"
+        >
           {text}
         </span>
       )}
@@ -59,7 +69,7 @@ function ClassChip({ field, value }: { field: FieldSpec; value: string }) {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20";
+  "w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 sm:text-sm";
 
 export function RangeField({
   field,
@@ -89,8 +99,9 @@ export function RangeField({
           {field.calculator === "bmi" && (
             <button
               type="button"
+              aria-expanded={showCalc}
               onClick={() => setShowCalc((s) => !s)}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-brand-800 transition hover:bg-brand-50"
             >
               <Calculator className="h-3.5 w-3.5" /> Calculate
             </button>
@@ -312,13 +323,14 @@ export function BinaryToggle({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const labelId = useId();
   return (
     <div>
-      <label className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
+      <span id={labelId} className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
         {field.label}
         <InfoTip text={field.help} />
-      </label>
-      <div className="grid grid-cols-2 gap-2">
+      </span>
+      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-2">
         {[
           { v: "1", label: "Yes" },
           { v: "0", label: "No" },
@@ -328,11 +340,19 @@ export function BinaryToggle({
             <button
               key={opt.v}
               type="button"
+              role="radio"
+              aria-checked={active}
               onClick={() => onChange(opt.v)}
-              className={`rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition ${
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  onChange(value === "1" ? "0" : "1");
+                }
+              }}
+              className={`min-h-11 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition ${
                 active
-                  ? "border-brand-500 bg-brand-50 text-brand-700 ring-2 ring-brand-500/20"
-                  : "border-slate-300 bg-slate-50 text-slate-600 hover:bg-white"
+                  ? "border-brand-600 bg-brand-50 text-brand-800 ring-2 ring-brand-600/20"
+                  : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-white"
               }`}
             >
               {opt.label}

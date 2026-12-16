@@ -21,6 +21,15 @@ export interface ConditionMetrics {
   n_inputs: number;
   n_train: number;
   n_test: number;
+  majority_class_test_accuracy?: number;
+  /** Cross-validated ROC-AUC of each column on its own, training split. */
+  univariate_cv_roc_auc?: Record<string, number>;
+  /** `used` is the shipped feature set. `with_audited_columns` adds the rest of the file. */
+  feature_set_cv_roc_auc?: { used: number; with_audited_columns?: number };
+  reference_check?: {
+    input: Record<string, string | number>;
+    probability: number;
+  };
   classification_report: Record<
     string,
     { precision: number; recall: number; "f1-score": number }
@@ -34,6 +43,8 @@ export interface Condition {
   tagline: string;
   fields: FieldSpec[];
   example: Record<string, string>;
+  /** Shown next to the form when this dataset cannot support a general screen. */
+  caveat?: string;
   model: Model;
   metrics: ConditionMetrics;
 }
@@ -49,7 +60,7 @@ const STROKE_FIELDS: FieldSpec[] = [
     unit: "years",
     placeholder: "e.g. 54",
     sliderDefault: 45,
-    help: "Age is the strongest driver of stroke risk — it rises steeply after about 55.",
+    help: "In this dataset, age moves the score more than any other question.",
   },
   {
     key: "hypertension",
@@ -73,13 +84,13 @@ const STROKE_FIELDS: FieldSpec[] = [
     unit: "mg/dL",
     placeholder: "e.g. 110",
     sliderDefault: 100,
-    referenceLabel: "Normal 70–125 mg/dL",
-    help: "Your average blood-glucose reading. If unsure, leave it near 100. Elevated glucose is a known vascular risk factor.",
+    referenceLabel: "Dataset mean is about 106 mg/dL",
+    help: "Average blood glucose as recorded in the public dataset. It is not a fasting lab test, so the labels below are relative to that file, not a diagnosis.",
     bands: [
-      { upTo: 70, label: "Low", tone: "warn" },
-      { upTo: 126, label: "Normal", tone: "good" },
-      { upTo: 200, label: "Elevated", tone: "warn" },
-      { label: "High", tone: "bad" },
+      { upTo: 70, label: "Low for this file", tone: "warn" },
+      { upTo: 160, label: "Typical for this file", tone: "good" },
+      { upTo: 200, label: "Above typical", tone: "warn" },
+      { label: "Far above typical", tone: "bad" },
     ],
   },
   {
@@ -127,12 +138,12 @@ const DIABETES_FIELDS: FieldSpec[] = [
     unit: "mg/dL",
     placeholder: "e.g. 110",
     sliderDefault: 110,
-    referenceLabel: "Normal < 140 mg/dL",
-    help: "Plasma glucose concentration. The single strongest predictor of diabetes risk.",
+    referenceLabel: "2-hour OGTT: under 140 is typical",
+    help: "In this file, glucose is a two-hour oral glucose tolerance test, not a fasting finger-stick. 200 mg/dL is the usual 2-hour diabetes threshold.",
     bands: [
-      { upTo: 100, label: "Normal", tone: "good" },
-      { upTo: 126, label: "Prediabetes", tone: "warn" },
-      { label: "Diabetic range", tone: "bad" },
+      { upTo: 140, label: "Under 140", tone: "good" },
+      { upTo: 200, label: "140–199", tone: "warn" },
+      { label: "200 or higher", tone: "bad" },
     ],
   },
   {
@@ -217,6 +228,8 @@ export const CONDITIONS: Record<string, Condition> = {
       Age: "50",
       BloodPressure: "88",
     },
+    caveat:
+      "Research fixture, not a general diabetes screen. The file is the Pima Indians Diabetes dataset: a small historical cohort of women. Glucose is a two-hour oral glucose tolerance test.",
     model: diabetesModel as unknown as Model,
     metrics: diabetesMetrics as unknown as ConditionMetrics,
   },
@@ -237,6 +250,9 @@ export interface ConditionMeta {
   tagline: string;
   fields: FieldSpec[];
   example: Record<string, string>;
+  caveat?: string;
+  testRocAuc: number;
+  nRows: number;
 }
 
 export function conditionMeta(c: Condition): ConditionMeta {
@@ -247,5 +263,8 @@ export function conditionMeta(c: Condition): ConditionMeta {
     tagline: c.tagline,
     fields: c.fields,
     example: c.example,
+    caveat: c.caveat,
+    testRocAuc: c.metrics.test_roc_auc,
+    nRows: c.metrics.n_train + c.metrics.n_test,
   };
 }

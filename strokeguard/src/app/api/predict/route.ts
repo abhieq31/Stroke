@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   let savedId: string | null = null;
   try {
-    savedId = await savePrediction(values, result);
+    savedId = await savePrediction(values, result, condition.id);
   } catch (e) {
     console.error("save failed:", e);
   }

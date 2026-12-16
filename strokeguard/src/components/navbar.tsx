@@ -67,16 +67,18 @@ export function Navbar({
         </div>
 
         <button
-          className="rounded-lg p-2 text-slate-600 md:hidden"
+          className="min-h-11 min-w-11 rounded-lg p-2 text-slate-700 md:hidden"
           onClick={() => setOpen((o) => !o)}
-          aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? "Close menu" : "Open menu"}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white px-5 py-3 md:hidden">
+        <div id="mobile-nav" className="border-t border-slate-200 bg-white px-5 py-3 md:hidden">
           {links.map((l) => (
             <Link
               key={l.href}

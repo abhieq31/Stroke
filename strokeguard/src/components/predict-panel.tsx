@@ -25,27 +25,41 @@ export function PredictPanel({
   return (
     <div>
       {/* Condition selector */}
-      <div className="mb-7 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div
+        role="tablist"
+        aria-label="Dataset"
+        className="mb-4 inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+      >
         {conditions.map((c) => {
           const on = c.id === active.id;
           return (
             <button
               key={c.id}
+              type="button"
+              role="tab"
+              id={`tab-${c.id}`}
+              aria-selected={on}
+              aria-controls="risk-form"
               onClick={() => setActiveId(c.id)}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
                 on
-                  ? "bg-brand-600 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-brand-700 text-white shadow-sm"
+                  : "text-slate-700 hover:bg-slate-100"
               }`}
             >
               {ICONS[c.id]}
-              {c.name}
+              {c.short}
             </button>
           );
         })}
       </div>
 
-      <p className="mb-6 -mt-2 text-sm text-slate-500">{active.tagline}</p>
+      <p className={`text-sm text-slate-600 ${active.caveat ? "mb-3" : "mb-6"}`}>{active.tagline}</p>
+      {active.caveat && (
+        <p className="mb-6 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          {active.caveat} Held-out ROC-AUC {active.testRocAuc.toFixed(3)} on {active.nRows} rows.
+        </p>
+      )}
 
       {/* Remount on switch so state + result reset cleanly */}
       <PredictionForm
