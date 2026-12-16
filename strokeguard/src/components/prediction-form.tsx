@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertCircle, Loader2, CheckCircle2, Wand2, RotateCcw } from "lucide-react";
 import type { FieldSpec } from "@/lib/ml/schema";
 import { validateInput } from "@/lib/ml/schema";
-import { formatPercent, predict, type PredictionResult } from "@/lib/ml/engine";
+import { formatPercent, predict, relationToAverage, type PredictionResult } from "@/lib/ml/engine";
 import { CONDITIONS, type ConditionMeta } from "@/lib/ml/conditions";
 import { RangeField, SelectField, BinaryToggle } from "./field-controls";
 import { RiskGauge } from "./risk-gauge";
@@ -13,10 +13,10 @@ import { Explanation } from "./explanation";
 
 type Values = Record<string, string>;
 
-const BAND_STYLES: Record<string, { chip: string; label: string }> = {
-  Lower: { chip: "bg-emerald-50 text-emerald-800", label: "At or below average" },
-  Moderate: { chip: "bg-amber-50 text-amber-800", label: "Above average" },
-  Higher: { chip: "bg-rose-50 text-rose-800", label: "Higher" },
+const BAND_CHIP: Record<string, string> = {
+  Lower: "bg-emerald-50 text-emerald-800",
+  Moderate: "bg-amber-50 text-amber-800",
+  Higher: "bg-rose-50 text-rose-800",
 };
 
 function initialValues(fields: FieldSpec[]): Values {
@@ -39,13 +39,14 @@ function summarize(result: PredictionResult): string {
   const driver =
     names.length === 2 ? `${names[0]} and ${names[1]}` : names[0] ?? "the mix of answers";
   const ratio = timesLabel(result.timesAverage);
-  if (result.timesAverage < 0.85) {
+  const relation = relationToAverage(result.timesAverage);
+  if (relation === "Below average") {
     return `Below the average person in this training file — about ${ratio} their risk.`;
   }
   if (result.riskBand === "Higher") {
     return `In the higher band on this screen, about ${ratio} the average person, moved most by ${driver}.`;
   }
-  if (result.timesAverage < 1.15) {
+  if (relation === "Close to average") {
     return `Close to the average person in this training file — about ${ratio} their risk.`;
   }
   return `Above the average person in this training file — about ${ratio}, moved most by ${driver}.`;
@@ -117,7 +118,7 @@ export function PredictionForm({
     document.getElementById("result")?.focus();
   }
 
-  const band = prediction ? BAND_STYLES[prediction.riskBand] : null;
+  const bandChip = prediction ? BAND_CHIP[prediction.riskBand] : null;
 
   return (
     <div className="grid gap-8 lg:grid-cols-5">
@@ -203,14 +204,14 @@ export function PredictionForm({
       </form>
 
       <div className="lg:col-span-2" id="result" tabIndex={-1}>
-        {prediction && band ? (
+        {prediction && bandChip ? (
           <div className="animate-fade-up space-y-5">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-col items-center gap-5 sm:flex-row">
                 <RiskGauge probability={prediction.probability} band={prediction.riskBand} />
                 <div>
-                  <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${band.chip}`}>
-                    {band.label}
+                  <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${bandChip}`}>
+                    {relationToAverage(prediction.timesAverage)}
                   </span>
                   <p className="mt-2 text-2xl font-extrabold leading-tight text-slate-900">
                     {timesLabel(prediction.timesAverage)}{" "}

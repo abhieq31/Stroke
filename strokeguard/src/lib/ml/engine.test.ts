@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONDITIONS } from "./conditions";
-import { predict } from "./engine";
+import { predict, relationToAverage } from "./engine";
 import { validateInput } from "./schema";
 
 const stroke = CONDITIONS.stroke;
@@ -58,6 +58,22 @@ describe("stroke estimator", () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.values.age).toBe(67);
     expect(parsed.values.smoking_status).toBe("formerly smoked");
+  });
+});
+
+describe("relation to the file average", () => {
+  it("does not call a below-baseline moderate diabetes score above average", () => {
+    const model = CONDITIONS.diabetes.model;
+    const probability = 0.34;
+    expect(model.risk_bands.moderate).toBeLessThan(model.population_risk);
+    expect(probability).toBeGreaterThanOrEqual(model.risk_bands.moderate);
+    expect(probability).toBeLessThan(model.population_risk);
+    expect(relationToAverage(probability / model.population_risk)).toBe("Close to average");
+  });
+
+  it("calls the stroke example above average", () => {
+    const result = predict(stroke.model, stroke.fields, stroke.example);
+    expect(relationToAverage(result.timesAverage)).toBe("Above average");
   });
 });
 
