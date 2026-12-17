@@ -18,6 +18,7 @@ export interface SavedPrediction {
 export async function savePrediction(
   inputs: RawInput,
   result: PredictionResult,
+  conditionId: string,
 ): Promise<string | null> {
   if (!isSupabaseConfigured) return null;
 
@@ -31,7 +32,7 @@ export async function savePrediction(
     .from("predictions")
     .insert({
       user_id: user.id,
-      inputs,
+      inputs: { ...inputs, condition: conditionId },
       probability: result.probability,
       percent: result.percent,
       risk_band: result.riskBand,

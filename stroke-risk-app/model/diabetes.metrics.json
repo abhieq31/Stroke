@@ -7,24 +7,42 @@
     "solver": "lbfgs"
   },
   "calibrated": true,
+  "imputation": "Reported test metrics use medians fit on the training split only. The shipped model is refit on all rows.",
   "cv_results": {
     "logistic_regression": {
-      "cv_roc_auc_mean": 0.8349294019933554,
-      "cv_roc_auc_std": 0.0190489195775334
+      "cv_roc_auc_mean": 0.8350456810631229,
+      "cv_roc_auc_std": 0.018994085063017755
     },
     "random_forest": {
-      "cv_roc_auc_mean": 0.8003329180509413,
-      "cv_roc_auc_std": 0.0430057721419345
+      "cv_roc_auc_mean": 0.7999169435215947,
+      "cv_roc_auc_std": 0.04292604366426514
     },
     "hist_gradient_boosting": {
-      "cv_roc_auc_mean": 0.7838385935769657,
-      "cv_roc_auc_std": 0.04337141210252863
+      "cv_roc_auc_mean": 0.7872909745293466,
+      "cv_roc_auc_std": 0.03989340516075454
     }
   },
-  "tuned_cv_roc_auc": 0.8365711517165005,
+  "tuned_cv_roc_auc": 0.8366292912513842,
+  "feature_set_cv_roc_auc": {
+    "used": 0.8350456810631229,
+    "with_audited_columns": 0.8441445182724252
+  },
+  "univariate_cv_roc_auc": {
+    "Glucose": 0.7994774363233665,
+    "BMI": 0.6901308139534883,
+    "Age": 0.6856208471760796,
+    "BloodPressure": 0.6226100498338871,
+    "Pregnancies": 0.6090254706533778,
+    "SkinThickness": 0.6416673588039867,
+    "Insulin": 0.6764984772978959,
+    "DiabetesPedigreeFunction": 0.5986171096345515
+  },
   "test_roc_auc": 0.7855555555555556,
   "test_pr_auc": 0.6254201341763944,
-  "screening_threshold": 0.3188300495155329,
+  "screening_threshold": 0.3188076660459618,
+  "screening_threshold_note": "Youden threshold chosen on training cross-validated scores, then applied to the held-out test set.",
+  "majority_class_test_accuracy": 0.6493506493506493,
+  "majority_class_label": 0,
   "classification_report": {
     "0": {
       "precision": 0.7906976744186046,
@@ -66,5 +84,14 @@
   "n_test": 154,
   "positive_rate": 0.3489583333333333,
   "population_risk": 0.3477532576532909,
-  "n_inputs": 4
+  "n_inputs": 4,
+  "reference_check": {
+    "input": {
+      "Glucose": 155,
+      "BMI": 33,
+      "Age": 50,
+      "BloodPressure": 88
+    },
+    "probability": 0.70719702779517
+  }
 }

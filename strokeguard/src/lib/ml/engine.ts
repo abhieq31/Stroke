@@ -50,6 +50,21 @@ export interface PredictionResult {
 
 const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 
+/** One decimal. Stroke risks sit near 5%, so rounding to a whole number hides the result. */
+export function formatPercent(probability: number): string {
+  return (probability * 100).toFixed(1);
+}
+
+/**
+ * Words for probability / file average. Band cuts are absolute and are not
+ * the baseline: diabetes calls 30% "moderate" while the file average is 34.8%.
+ */
+export function relationToAverage(timesAverage: number): "Below average" | "Close to average" | "Above average" {
+  if (timesAverage < 0.85) return "Below average";
+  if (timesAverage < 1.15) return "Close to average";
+  return "Above average";
+}
+
 function riskBand(model: Model, p: number): RiskBand {
   if (p < model.risk_bands.moderate) return "Lower";
   if (p < model.risk_bands.higher) return "Moderate";

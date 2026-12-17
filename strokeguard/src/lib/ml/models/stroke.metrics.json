@@ -7,24 +7,44 @@
     "solver": "lbfgs"
   },
   "calibrated": true,
+  "imputation": "Reported test metrics use medians fit on the training split only. The shipped model is refit on all rows.",
   "cv_results": {
     "logistic_regression": {
-      "cv_roc_auc_mean": 0.8406548315738547,
-      "cv_roc_auc_std": 0.012237832070262014
+      "cv_roc_auc_mean": 0.8406809094469763,
+      "cv_roc_auc_std": 0.012281242696318955
     },
     "random_forest": {
-      "cv_roc_auc_mean": 0.8208207489955562,
-      "cv_roc_auc_std": 0.014557477004033585
+      "cv_roc_auc_mean": 0.8240927630291383,
+      "cv_roc_auc_std": 0.012918838006181077
     },
     "hist_gradient_boosting": {
-      "cv_roc_auc_mean": 0.8228194910071517,
-      "cv_roc_auc_std": 0.01727186916574503
+      "cv_roc_auc_mean": 0.8242955538521091,
+      "cv_roc_auc_std": 0.02051280232123728
     }
   },
-  "tuned_cv_roc_auc": 0.8418813314571668,
-  "test_roc_auc": 0.8419341563786008,
-  "test_pr_auc": 0.2537880351771945,
-  "screening_threshold": 0.032712491718953914,
+  "tuned_cv_roc_auc": 0.841914025667239,
+  "feature_set_cv_roc_auc": {
+    "used": 0.8406809094469763,
+    "with_audited_columns": 0.8387814004009376
+  },
+  "univariate_cv_roc_auc": {
+    "age": 0.8339305663823658,
+    "avg_glucose_level": 0.5973112511576522,
+    "bmi": 0.5711150127923907,
+    "hypertension": 0.5912881134474964,
+    "heart_disease": 0.5667289374744388,
+    "smoking_status": 0.592954721897524,
+    "gender": 0.4869393610396181,
+    "ever_married": 0.6179315914405888,
+    "work_type": 0.6131703808246225,
+    "Residence_type": 0.5192229325712616
+  },
+  "test_roc_auc": 0.8418518518518519,
+  "test_pr_auc": 0.2538159561915131,
+  "screening_threshold": 0.03274132049118624,
+  "screening_threshold_note": "Youden threshold chosen on training cross-validated scores, then applied to the held-out test set.",
+  "majority_class_test_accuracy": 0.9510763209393346,
+  "majority_class_label": 0,
   "classification_report": {
     "0": {
       "precision": 0.9875583203732504,
@@ -65,6 +85,17 @@
   "n_train": 4088,
   "n_test": 1022,
   "positive_rate": 0.0487279843444227,
-  "population_risk": 0.04978858437997496,
-  "n_inputs": 6
+  "population_risk": 0.04978858437997494,
+  "n_inputs": 6,
+  "reference_check": {
+    "input": {
+      "age": 67,
+      "hypertension": 1,
+      "heart_disease": 0,
+      "avg_glucose_level": 171,
+      "bmi": 30,
+      "smoking_status": "formerly smoked"
+    },
+    "probability": 0.1705371658812226
+  }
 }

@@ -18,14 +18,13 @@ export function Footer() {
             </Link>
           </div>
         </div>
-        <p className="mt-5 max-w-3xl text-xs leading-relaxed text-slate-400">
+        <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
           For educational and research purposes only. Not a medical device and not a
           substitute for professional medical advice, diagnosis, or treatment. If you
           think you may be having a stroke, call your local emergency number immediately.
         </p>
-        <p className="mt-3 text-xs text-slate-400">
-          © {new Date().getFullYear()} Abhi Patel. Built with Next.js, Supabase &amp;
-          scikit-learn.
+        <p className="mt-3 text-xs text-slate-500">
+          {`© ${new Date().getFullYear()} Abhi Patel. Built with Next.js, Supabase & scikit-learn.`}
         </p>
       </div>
     </footer>

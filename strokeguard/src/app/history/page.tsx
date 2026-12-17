@@ -72,7 +72,7 @@ export default async function HistoryPage() {
                 <div className="flex items-center gap-4">
                   <div className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-slate-50">
                     <span className="text-lg font-extrabold text-slate-900">
-                      {p.percent}%
+                      {(p.probability * 100).toFixed(1)}%
                     </span>
                   </div>
                   <div>
@@ -87,6 +87,11 @@ export default async function HistoryPage() {
                       <Clock className="h-3.5 w-3.5" />
                       {new Date(p.created_at).toLocaleString()}
                     </div>
+                    {typeof p.inputs.condition === "string" && (
+                      <p className="mt-1 text-sm text-slate-600">
+                        {p.inputs.condition === "diabetes" ? "Diabetes dataset" : "Stroke"}
+                      </p>
+                    )}
                     {topFactor && (
                       <p className="mt-1 text-sm text-slate-500">
                         Top factor:{" "}

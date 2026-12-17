@@ -1,10 +1,11 @@
 from flask import Flask, render_template, request
+from pathlib import Path
 import pandas as pd
 import pickle
 import numpy as np
 
-filename ='D:\PROGRAMING\PROJECT\WEB DEVELOPMENT\HEALTHBAY WEBSITE\BRAIN STROKE MODEL\Brain_stroke.pkl'
-classifier = pickle.load(open(filename, 'rb'))
+filename = Path(__file__).resolve().parent / "Brain_stroke.pkl"
+classifier = pickle.load(open(filename, "rb"))
 
 app = Flask(__name__)
 
